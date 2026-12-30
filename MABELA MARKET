@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MABELA MARKET</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      color: #17233c;
+    }
+    header {
+      background: #073b80;
+      color: white;
+      padding: 25px 15px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+    header p {
+      margin-bottom: 0;
+    }
+    nav {
+      background: #fff;
+      padding: 15px;
+      text-align: center;
+    }
+    nav a {
+      color: #073b80;
+      margin: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .hero {
+      background: white;
+      margin: 20px;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .hero h2 {
+      color: #073b80;
+    }
+    .search {
+      width: 85%;
+      padding: 13px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .button {
+      display: inline-block;
+      background: #f28c00;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    .section {
+      padding: 20px;
+    }
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .category {
+      background: white;
+      padding: 20px 10px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: bold;
+    }
+    footer {
+      background: #073b80;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MABELA MARKET</h1>
+    <p>Achetez • Vendez • Gagnez en toute confiance</p>
+  </header>
+
+  <nav>
+    <a href="#accueil">Accueil</a>
+    <a href="#categories">Catégories</a>
+    <a href="#vendeurs">Vendeurs</a>
+  </nav>
+
+  <section class="hero" id="accueil">
+    <h2>Bienvenue sur MABELA MARKET</h2>
+    <p>Votre marché en ligne, partout dans le monde.</p>
+    <input class="search" type="search" placeholder="Rechercher un produit...">
+    <br>
+    <a class="button" href="#categories">Découvrir les produits</a>
+  </section>
+
+  <section class="section" id="categories">
+    <h2>Nos catégories</h2>
+    <div class="categories">
+      <div class="category">Électronique</div>
+      <div class="category">Mode</div>
+      <div class="category">Maison</div>
+      <div class="category">Alimentation</div>
+      <div class="category">Construction</div>
+      <div class="category">Autres produits</div>
+    </div>
+  </section>
+
+  <section class="hero" id="vendeurs">
+    <h2>Vous êtes vendeur ?</h2>
+    <p>Créez gratuitement votre boutique sur MABELA MARKET.</p>
+    <a class="button" href="mailto:contact@mabelamarket.com">Nous contacter</a>
+  </section>
+
+  <footer>
+    <p>© 2026 MABELA MARKET</p>
+    <p>Achetez • Vendez • Gagnez</p>
+  </footer>
+</body>
+</html>
