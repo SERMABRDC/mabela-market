@@ -171,5 +171,43 @@ WhatsApp : +243 899 492 309
 </html>
 </script>
 </body>
-</html>
+</html><script>
+let panier = JSON.parse(localStorage.getItem("mabela_panier")) || [];
+
+function ajouterAuPanier(nom, prix) {
+    let produit = panier.find(p => p.nom === nom);
+
+    if (produit) {
+        produit.quantite++;
+    } else {
+        panier.push({
+            nom: nom,
+            prix: Number(prix),
+            quantite: 1
+        });
+    }
+
+    localStorage.setItem("mabela_panier", JSON.stringify(panier));
+    afficherPanier();
+    alert(nom + " ajouté au panier !");
+}
+
+function afficherPanier() {
+    let total = panier.reduce((s, p) => s + p.prix * p.quantite, 0);
+    let nombre = panier.reduce((s, p) => s + p.quantite, 0);
+
+    let zone = document.getElementById("panier");
+    if (zone) {
+        zone.innerHTML = `
+            <h2>Mon panier (${nombre})</h2>
+            ${panier.map(p => `
+                <p>${p.nom} x ${p.quantite} - ${(p.prix * p.quantite).toFixed(2)} USD</p>
+            `).join("")}
+            <h3>Total : ${total.toFixed(2)} USD</h3>
+        `;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", afficherPanier);
+</script>
 
