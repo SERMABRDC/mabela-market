@@ -1,2 +1,149 @@
-MABELA MARKET 
-ACHETEZ, VENDEZ,GAGNER EN TOUTE CONFIANCE
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MABELA MARKET - Achetez et vendez en RDC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#182b45}
+header{background:#0756a0;color:white;padding:20px 15px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:bold}
+.logo span{color:#ffcf40}
+nav a{color:white;text-decoration:none;margin:7px;font-size:14px}
+.hero{background:linear-gradient(120deg,#064b91,#1685d2);color:white;padding:45px 20px;text-align:center}
+.hero h1{font-size:32px;margin:0 0 12px}
+.hero p{font-size:17px}
+.search{display:flex;max-width:550px;margin:25px auto 0}
+.search input{flex:1;min-width:0;padding:15px;border:0;border-radius:7px 0 0 7px;font-size:15px}
+.search button{border:0;background:#ffca35;padding:15px;border-radius:0 7px 7px 0;font-weight:bold}
+section{padding:25px 15px;max-width:1100px;margin:auto}
+h2{color:#0756a0}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cat{background:white;border-radius:10px;padding:18px 5px;text-align:center;font-weight:bold;box-shadow:0 2px 8px #0001;cursor:pointer}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.product{background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px #0001}
+.photo{height:115px;background:#e5edf7;display:flex;align-items:center;justify-content:center;font-size:48px}
+.info{padding:12px}
+.info h3{font-size:16px;margin:5px 0}
+.price{color:#087b48;font-weight:bold;font-size:18px}
+.info button,.seller button{width:100%;padding:11px;background:#0756a0;color:white;border:0;border-radius:6px;margin-top:9px}
+.seller{background:#e6f1fc;text-align:center;padding:30px 15px;border-radius:12px}
+footer{background:#073b70;color:white;text-align:center;padding:25px;margin-top:25px}
+#cart{font-weight:bold}
+@media(min-width:700px){
+.products{grid-template-columns:repeat(4,1fr)}
+.categories{grid-template-columns:repeat(6,1fr)}
+.hero h1{font-size:42px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="top">
+<div class="logo">MABELA <span>MARKET</span></div>
+<nav>
+<a href="#accueil">Accueil</a>
+<a href="#categories">Catégories</a>
+<a href="#produits">Produits</a>
+<a href="#vendeurs">Vendeurs</a>
+</nav>
+<div id="cart">🛒 Panier : 0</div>
+</div>
+</header>
+
+<div class="hero" id="accueil">
+<h1>Bienvenue chez MABELA MARKET</h1>
+<p>Votre marché en ligne en République démocratique du Congo.</p>
+<p>Achetez facilement. Vendez partout en RDC.</p>
+<div class="search">
+<input id="search" type="search" placeholder="Rechercher un produit...">
+<button onclick="searchProducts()">Rechercher</button>
+</div>
+</div>
+
+<section id="categories">
+<h2>Nos catégories</h2>
+<div class="categories">
+<div class="cat" onclick="filterProducts('Électronique')">📱<br>Électronique</div>
+<div class="cat" onclick="filterProducts('Mode')">👕<br>Mode</div>
+<div class="cat" onclick="filterProducts('Maison')">🏠<br>Maison</div>
+<div class="cat" onclick="filterProducts('Électricité')">💡<br>Électricité</div>
+<div class="cat" onclick="filterProducts('Beauté')">💄<br>Beauté</div>
+<div class="cat" onclick="filterProducts('Autres')">📦<br>Autres</div>
+</div>
+</section>
+
+<section id="produits">
+<h2>Nos produits</h2>
+<p>Découvrez les articles proposés par nos vendeurs.</p>
+<div class="products" id="productList">
+<div class="product" data-category="Électronique">
+<div class="photo">📱</div>
+<div class="info"><h3>Téléphones</h3><p>Découvrez nos téléphones.</p><div class="price">Prix sur demande</div><button onclick="addCart()">Ajouter au panier</button></div>
+</div>
+<div class="product" data-category="Électricité">
+<div class="photo">💡</div>
+<div class="info"><h3>Matériel électrique</h3><p>Équipements électriques.</p><div class="price">Prix sur demande</div><button onclick="addCart()">Ajouter au panier</button></div>
+</div>
+<div class="product" data-category="Mode">
+<div class="photo">👕</div>
+<div class="info"><h3>Vêtements</h3><p>Mode et accessoires.</p><div class="price">Prix sur demande</div><button onclick="addCart()">Ajouter au panier</button></div>
+</div>
+<div class="product" data-category="Maison">
+<div class="photo">🛋️</div>
+<div class="info"><h3>Maison</h3><p>Articles pour la maison.</p><div class="price">Prix sur demande</div><button onclick="addCart()">Ajouter au panier</button></div>
+</div>
+</div>
+<p id="message"></p>
+<button onclick="showAll()" style="padding:12px;background:#0756a0;color:white;border:0;border-radius:6px">Voir tous les produits</button>
+</section>
+
+<section id="vendeurs">
+<div class="seller">
+<h2>Vous êtes vendeur ?</h2>
+<p>Rejoignez MABELA MARKET et présentez vos produits aux clients de toute la RDC.</p>
+<button onclick="alert('L’inscription des vendeurs sera bientôt disponible.')">Devenir vendeur</button>
+</div>
+</section>
+
+<footer>
+<h2 style="color:white">MABELA MARKET</h2>
+<p>Votre marketplace en RDC 🇨🇩</p>
+<p>© 2026 MABELA MARKET. Tous droits réservés.</p>
+</footer>
+
+<script>
+let cart=0;
+function addCart(){
+cart++;
+document.getElementById('cart').textContent='🛒 Panier : '+cart;
+}
+function searchProducts(){
+let q=document.getElementById('search').value.toLowerCase();
+let items=document.querySelectorAll('.product');
+let count=0;
+items.forEach(p=>{
+let match=p.textContent.toLowerCase().includes(q);
+p.style.display=match?'block':'none';
+if(match)count++;
+});
+document.getElementById('message').textContent=count+' résultat(s)';
+}
+function filterProducts(category){
+document.querySelectorAll('.product').forEach(p=>{
+p.style.display=p.dataset.category===category?'block':'none';
+});
+document.getElementById('message').textContent='Catégorie : '+category;
+}
+function showAll(){
+document.querySelectorAll('.product').forEach(p=>p.style.display='block');
+document.getElementById('message').textContent='';
+document.getElementById('search').value='';
+}
+</script>
+</body>
+</html>
+
