@@ -190,9 +190,7 @@ function ajouterAuPanier(nom, prix) {
     localStorage.setItem("mabela_panier", JSON.stringify(panier));
     afficherPanier();
     alert(nom + " ajouté au panier !");
-}
-
-function afficherPanier() {
+}function afficherPanier() {
     let total = panier.reduce((s, p) => s + p.prix * p.quantite, 0);
     let nombre = panier.reduce((s, p) => s + p.quantite, 0);
 
