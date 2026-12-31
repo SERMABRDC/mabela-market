@@ -129,7 +129,13 @@ function retirer(i){
 panier.splice(i,1);
 afficherPanier();
 }
-
+function filtrerCategorie(categorie){
+if(categorie==="Toutes"){
+afficherProduits();
+}else{
+afficherProduits(produits.filter(p=>p.categorie===categorie));
+}
+}
 function searchProducts(){
 let q=document.getElementById("search").value.toLowerCase();
 afficherProduits(produits.filter(p=>p.nom.toLowerCase().includes(q)));
