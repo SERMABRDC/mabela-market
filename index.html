@@ -166,5 +166,16 @@ afficherProduits();
 afficherPanier();
 </script>
 </body>
-</html>
+</html>let categories = [...new Set(produits.map(p => p.categorie))];
+
+let menu = document.getElementById("categories");
+
+if(menu){
+menu.innerHTML = `
+<button onclick="filtrerCategorie('Toutes')">Toutes</button>
+${categories.map(c => `
+<button onclick="filtrerCategorie('${c}')">${c}</button>
+`).join("")}
+`;
+}
 
