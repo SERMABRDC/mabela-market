@@ -3,179 +3,294 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MABELA MARKET RDC</title>
+<title>MABELA MARKET SARL</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f4f7fb;color:#182b45}
-header{background:#0756a0;color:white;padding:18px}
-.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.logo{font-size:24px;font-weight:bold}
-.logo span{color:#ffcf40}
-button{cursor:pointer;border:0;border-radius:6px;padding:11px;background:#0756a0;color:white}
-.hero{background:linear-gradient(120deg,#064b91,#1685d2);color:white;text-align:center;padding:35px 15px}
-section{padding:22px 15px;max-width:1100px;margin:auto}
-.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.product,.panel{background:white;padding:14px;border-radius:10px;box-shadow:0 2px 8px #0001}
-.product button{width:100%;margin-top:10px}
-.price{color:green;font-weight:bold}
-.photo{font-size:45px;text-align:center;padding:15px}
-input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:6px}
-#panier{background:white;padding:15px;border-radius:10px}
-footer{background:#073b70;color:white;text-align:center;padding:25px}
-@media(min-width:700px){.products{grid-template-columns:repeat(4,1fr)}}
+body{margin:0;font-family:Arial;background:#f3f5f9;color:#222}
+header{background:#0755b5;color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0}
+nav{background:#003b82;padding:12px;text-align:center}
+nav a{color:white;text-decoration:none;margin:8px;font-weight:bold}
+main{max-width:1100px;margin:auto;padding:15px}
+h2{color:#0755b5}
+input,textarea,button{padding:12px;margin:5px 0;border-radius:6px;border:1px solid #ccc;font-size:15px}
+input,textarea{width:100%}
+button{background:#0755b5;color:white;border:none;cursor:pointer}
+button:hover{background:#003b82}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.categories button{background:#e0eaff;color:#0755b5}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.product{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ddd}
+.product img{width:100%;height:145px;object-fit:contain;background:#f5f5f5}
+.price{color:#07833b;font-weight:bold;font-size:18px}
+section{background:white;padding:15px;margin:18px 0;border-radius:10px}
+footer{background:#003b82;color:white;text-align:center;padding:20px;margin-top:25px}
+.delete{background:#c62828}
+.small{font-size:13px;color:#666}
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="top">
-<div class="logo">MABELA <span>MARKET</span></div>
-<div>🛒 Panier : <span id="cart">0</span></div>
-</div>
+<h1>🛒 MABELA MARKET</h1>
+<p>Bienvenue sur votre marché en ligne</p>
+<p>Achetez et vendez partout en RDC</p>
 </header>
 
-<div class="hero">
-<h1>Bienvenue chez MABELA MARKET</h1>
-<p>Votre marché en ligne en République démocratique du Congo.</p>
-<p>Achetez facilement. Vendez partout en RDC.</p>
-</div>
+<nav>
+<a href="#accueil">Accueil</a>
+<a href="#produits">Produits</a>
+<a href="#panier">Panier</a>
+<a href="#vendeur">Devenir vendeur</a>
+</nav>
 
-<section>
-<h2>Rechercher un produit</h2>
-<input id="search" placeholder="Nom du produit...">
-<button onclick="searchProducts()">Rechercher</button>
+<main>
+
+<section id="accueil">
+<h2>Bienvenue chez MABELA MARKET SARL</h2>
+<p>Achetez facilement vos produits et découvrez nos vendeurs.</p>
+<input id="search" placeholder="Rechercher un produit..."
+oninput="rechercherProduits()">
 </section>
 
 <section>
+<h2>Nos catégories</h2>
+<div id="categories" class="categories"></div>
+</section>
+
+<section id="produits">
 <h2>Nos produits</h2>
-<div class="products" id="products"></div>
+<div id="listeProduits" class="products"></div>
 </section>
 
-<section>
-<h2>Mon panier</h2>
-<div id="panier"></div>
+<section id="panier">
+<h2>🛒 Mon panier</h2>
+<div id="listePanier"></div>
+<h3>Total : <span id="total">0.00</span> USD</h3>
+<button onclick="commander()">Commander sur WhatsApp</button>
 </section>
 
-<section>
-<div class="panel">
+<section id="vendeur">
 <h2>Devenir vendeur</h2>
 <form id="sellerForm">
-<input id="sellerName" placeholder="Nom du vendeur" required>
-<input id="sellerPhone" placeholder="Téléphone WhatsApp" required>
+<input id="sellerName" placeholder="Votre nom complet" required>
+<input id="sellerPhone" placeholder="Votre téléphone" required>
 <input id="sellerProduct" placeholder="Produit à vendre" required>
-<textarea id="sellerDetails" placeholder="Description du produit"></textarea>
-<button type="submit">Envoyer inscription vendeur</button>
+<textarea id="sellerDetails" placeholder="Description de vos produits"></textarea>
+<button type="submit">Envoyer mon inscription</button>
 </form>
-</div>
 </section>
 
-<section>
-<h2>Commander par WhatsApp</h2>
-<button onclick="commander()">Commander maintenant</button>
+<section id="ajouter">
+<h2>Ajouter un produit</h2>
+<p class="small">Espace de démonstration : les produits ajoutés sont enregistrés dans ce navigateur.</p>
+
+<form id="productForm">
+<input id="productName" placeholder="Nom du produit" required>
+<input id="productPrice" type="number" min="0" step="0.01" placeholder="Prix en USD" required>
+
+<input id="productCategory" list="categoryOptions" placeholder="Catégorie" required>
+<datalist id="categoryOptions">
+<option value="Électronique">
+<option value="Mode">
+<option value="Maison">
+<option value="Électricité">
+<option value="Alimentation">
+<option value="Beauté">
+<option value="Autres">
+</datalist>
+
+<input id="productPhoto" placeholder="Lien de la photo (URL)">
+<button type="submit">Ajouter le produit</button>
+</form>
 </section>
+
+</main>
 
 <footer>
-MABELA MARKET RDC - Tous droits réservés
-<p>WhatsApp : +243899492309</p>
+<h3>MABELA MARKET SARL</h3>
+<p>Votre marché, votre confiance.</p>
+<p>RDC et international</p>
+<p>Contact WhatsApp : +243 899 492 309</p>
 </footer>
 
 <script>
-const whatsapp="243899492309";
 
-let produits=[
-{nom:"Téléphone",prix:150,categorie:"Électronique",photo:"📱"},
-{nom:"Chaussures",prix:35,categorie:"Mode",photo:"👟"},
-{nom:"Lampe LED",prix:12,categorie:"Électricité",photo:"💡"},
-{nom:"Article maison",prix:25,categorie:"Maison",photo:"🏠"}
+const whatsapp = "243899492309";
+
+let produits = JSON.parse(localStorage.getItem("mabelaProduits")) || [
+{nom:"Téléphone",prix:150,categorie:"Électronique",photo:""},
+{nom:"Chaussures",prix:35,categorie:"Mode",photo:""},
+{nom:"Lampe LED",prix:10,categorie:"Électricité",photo:""},
+{nom:"Table",prix:80,categorie:"Maison",photo:""}
 ];
 
-let panier=[];
+let panier = [];
 
-function afficherProduits(liste=produits){
-const zone=document.getElementById("products");
-zone.innerHTML="";
-liste.forEach((p,i)=>{
-zone.innerHTML+=`
-<div class="product">
-<div class="photo">${p.photo}</div>
-<h3>${p.nom}</h3>
-<p class="price">${p.prix.toFixed(2)} USD</p>
-<button onclick="ajouter(${produits.indexOf(p)})">Ajouter au panier</button>
-</div>`;
-});
+let categorieActive = "Toutes";
+
+function sauvegarder(){
+localStorage.setItem("mabelaProduits",JSON.stringify(produits));
 }
 
-function ajouter(i){
-panier.push(produits[i]);
+function afficherCategories(){
+
+let categories = [...new Set(produits.map(p=>p.categorie))];
+
+let html = `<button onclick="filtrerCategorie('Toutes')">Toutes</button>`;
+
+categories.forEach(c=>{
+html += `<button onclick="filtrerCategorie(${JSON.stringify(c)})">${c}</button>`;
+});
+
+document.getElementById("categories").innerHTML = html;
+
+}
+
+function afficherProduits(){
+
+let recherche = document.getElementById("search").value.toLowerCase();
+
+let liste = produits.filter(p=>{
+return (categorieActive==="Toutes" || p.categorie===categorieActive)
+&& p.nom.toLowerCase().includes(recherche);
+});
+
+let html = "";
+
+liste.forEach(p=>{
+
+let index = produits.indexOf(p);
+
+html += `
+<div class="product">
+${p.photo ? `<img src="${p.photo}" alt="${p.nom}" onerror="this.style.display='none'">` : `<div style="height:145px;display:grid;place-items:center;font-size:50px">🛍️</div>`}
+<h3>${p.nom}</h3>
+<p>${p.categorie}</p>
+<p class="price">${Number(p.prix).toFixed(2)} USD</p>
+<button onclick="ajouterPanier(${index})">Ajouter au panier</button>
+</div>
+`;
+
+});
+
+document.getElementById("listeProduits").innerHTML =
+html || "<p>Aucun produit trouvé.</p>";
+
+}
+
+function filtrerCategorie(categorie){
+categorieActive = categorie;
+afficherProduits();
+}
+
+function rechercherProduits(){
+afficherProduits();
+}
+
+function ajouterPanier(index){
+panier.push(produits[index]);
 afficherPanier();
 alert("Produit ajouté au panier !");
 }
 
 function afficherPanier(){
-let total=0;
-let zone=document.getElementById("panier");
-zone.innerHTML="";
+
+let html = "";
+let total = 0;
+
 panier.forEach((p,i)=>{
-total+=p.prix;
-zone.innerHTML+=`
-<p>${p.nom} - ${p.prix.toFixed(2)} USD
-<button onclick="retirer(${i})">Retirer</button></p>`;
+total += Number(p.prix);
+
+html += `
+<p>${p.nom} - ${Number(p.prix).toFixed(2)} USD
+<button class="delete" onclick="retirer(${i})">Retirer</button>
+</p>`;
 });
-zone.innerHTML+=`<h3>Total : ${total.toFixed(2)} USD</h3>`;
-document.getElementById("cart").textContent=panier.length;
+
+document.getElementById("listePanier").innerHTML =
+html || "Votre panier est vide.";
+
+document.getElementById("total").textContent = total.toFixed(2);
+
 }
 
 function retirer(i){
 panier.splice(i,1);
 afficherPanier();
 }
-function filtrerCategorie(categorie){
-if(categorie==="Toutes"){
-afficherProduits();
-}else{
-afficherProduits(produits.filter(p=>p.categorie===categorie));
-}
-}
-function searchProducts(){
-let q=document.getElementById("search").value.toLowerCase();
-afficherProduits(produits.filter(p=>p.nom.toLowerCase().includes(q)));
-}
 
 function commander(){
+
 if(panier.length===0){
 alert("Votre panier est vide.");
 return;
 }
-let message="Bonjour MABELA MARKET, je souhaite commander :\n";
-panier.forEach(p=>message+=p.nom+" : "+p.prix+" USD\n");
-let total=panier.reduce((s,p)=>s+p.prix,0);
-message+="Total : "+total.toFixed(2)+" USD";
-window.open("https://wa.me/"+whatsapp+"?text="+encodeURIComponent(message),"_blank");
+
+let message = "Bonjour MABELA MARKET, je souhaite commander :\n";
+
+panier.forEach(p=>{
+message += p.nom+" : "+p.prix+" USD\n";
+});
+
+let total = panier.reduce((s,p)=>s+Number(p.prix),0);
+
+message += "Total : "+total.toFixed(2)+" USD";
+
+window.open(
+"https://wa.me/"+whatsapp+"?text="+encodeURIComponent(message),
+"_blank"
+);
+
 }
 
 document.getElementById("sellerForm").addEventListener("submit",function(e){
+
 e.preventDefault();
-let message="Bonjour MABELA MARKET, inscription vendeur :\n"+
-"Nom : "+document.getElementById("sellerName").value+"\n"+
-"Téléphone : "+document.getElementById("sellerPhone").value+"\n"+
-"Produit : "+document.getElementById("sellerProduct").value+"\n"+
-"Description : "+document.getElementById("sellerDetails").value;
+
+let message = "Bonjour MABELA MARKET, inscription vendeur :\n"+
+"Nom : "+sellerName.value+"\n"+
+"Téléphone : "+sellerPhone.value+"\n"+
+"Produit : "+sellerProduct.value+"\n"+
+"Description : "+sellerDetails.value;
+
 window.open("https://wa.me/"+whatsapp+"?text="+encodeURIComponent(message),"_blank");
-});zone.innerHTML="";
+
+});
+
+document.getElementById("productForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+produits.push({
+nom:document.getElementById("productName").value,
+prix:Number(document.getElementById("productPrice").value),
+categorie:document.getElementById("productCategory").value,
+photo:document.getElementById("productPhoto").value
+});
+
+sauvegarder();
+
+this.reset();
+
+categorieActive = "Toutes";
+
+afficherCategories();
+afficherProduits();
+
+alert("Produit ajouté avec succès !");
+
+});
+
+afficherCategories();
 afficherProduits();
 afficherPanier();
+
 </script>
+
 </body>
-</html>let categories = [...new Set(produits.map(p => p.categorie))];
-
-let menu = document.getElementById("categories");
-
-if(menu){
-menu.innerHTML = `
-<button onclick="filtrerCategorie('Toutes')">Toutes</button>
-${categories.map(c => `
-<button onclick="filtrerCategorie('${c}')">${c}</button>
-`).join("")}
-`;
-}
+</html>
 
