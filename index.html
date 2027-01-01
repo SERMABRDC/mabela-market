@@ -1,1 +1,462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MABELA MARKET - Achetez et vendez</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#222}
+header{background:#0755b8;color:white;padding:18px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:7px 0 0}
+nav{background:#063d85;padding:12px;text-align:center}
+nav a{color:white;text-decoration:none;margin:0 12px;font-weight:bold}
+.container{max-width:1100px;margin:auto;padding:15px}
+h2{color:#0755b8}
+.search{width:100%;padding:14px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin:10px 0}
+.categories{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.categories button{border:0;background:#e1eaf8;color:#0755b8;padding:10px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+.categories button.active{background:#0755b8;color:white}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.product{background:white;border-radius:10px;padding:10px;box-shadow:0 2px 7px #0001}
+.product img{width:100%;height:145px;object-fit:contain;background:#f5f5f5;border-radius:7px}
+.product h3{font-size:16px;margin:10px 0 5px}
+.price{font-size:18px;font-weight:bold;color:#07833c}
+.product button,.mainbtn{width:100%;padding:11px;border:0;border-radius:7px;background:#0755b8;color:white;font-weight:bold;margin-top:7px;cursor:pointer}
+.delete{background:#c62828!important}
+.edit{background:#e68a00!important}
+section{background:white;padding:17px;margin:20px 0;border-radius:10px;box-shadow:0 2px 7px #0001}
+input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px;font-size:15px}
+.cartline{display:flex;justify-content:space-between;gap:10px;padding:9px;border-bottom:1px solid #ddd}
+footer{background:#063d85;color:white;text-align:center;padding:22px;margin-top:25px}
+.small{font-size:13px;color:#666}
+button{cursor:pointer}
+</style>
+</head>
+<body>
 
+<header>
+<h1>MABELA MARKET</h1>
+<p>Achetez et vendez facilement en RDC</p>
+<p>Votre marché en ligne</p>
+</header>
+
+<nav>
+<a href="#accueil">Accueil</a>
+<a href="#publier">Vendre</a>
+<a href="#panier">Panier</a>
+<a href="#contact">Contact</a>
+</nav>
+
+<div class="container" id="accueil">
+
+<h2>Rechercher un produit</h2>
+<input class="search" id="search" type="search"
+placeholder="Rechercher un produit..." autocomplete="off">
+
+<h2>Catégories</h2>
+<div class="categories" id="categories"></div>
+
+<h2>Nos produits</h2>
+<p id="resultat">Chargement...</p>
+<div class="products" id="listeProduits"></div>
+
+<section id="publier">
+<h2>Publier un produit</h2>
+<p class="small">Ajoute le nom, le prix, la catégorie et la photo de ton produit.</p>
+
+<form id="productForm">
+<input id="productName" placeholder="Nom du produit" required>
+<input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Prix en USD" required>
+
+<select id="productCategory" required>
+<option value="">Choisir une catégorie</option>
+<option>Électricité</option>
+<option>Électronique</option>
+<option>Mode</option>
+<option>Maison</option>
+<option>Construction</option>
+<option>Alimentation</option>
+<option>Beauté</option>
+<option>Automobile</option>
+<option>Autres</option>
+</select>
+
+<label for="productPhoto">Photo du produit :</label>
+<input id="productPhoto" type="file" accept="image/*">
+<p class="small">Choisis une photo dans la galerie de ton téléphone.</p>
+<img id="preview" style="display:none;width:120px;height:120px;object-fit:contain">
+
+<button class="mainbtn" type="submit" id="publishButton">Publier le produit</button>
+<button type="button" class="mainbtn edit" id="cancelEdit" style="display:none">Annuler la modification</button>
+</form>
+</section>
+
+<section id="panier">
+<h2>Mon panier</h2>
+<div id="cartItems">Ton panier est vide.</div>
+<h3 id="cartTotal">Total : 0 USD</h3>
+<button class="mainbtn" id="checkout">Commander sur WhatsApp</button>
+</section>
+
+<section>
+<h2>Devenir vendeur</h2>
+<form id="sellerForm">
+<input id="sellerName" placeholder="Nom complet" required>
+<input id="sellerPhone" type="tel" placeholder="Numéro de téléphone" required>
+<input id="sellerEmail" type="email" placeholder="Adresse e-mail (facultatif)">
+<button class="mainbtn" type="submit">Envoyer mon inscription</button>
+</form>
+</section>
+
+<section id="contact">
+<h2>Contact MABELA MARKET</h2>
+<p>WhatsApp : +243 899 492 309</p>
+<a href="https://wa.me/243899492309" target="_blank">
+<button class="mainbtn">Contacter MABELA MARKET</button>
+</a>
+</section>
+
+</div>
+
+<footer>
+<strong>MABELA MARKET SARL</strong>
+<p>Achetez et vendez en RDC</p>
+<p>© 2027 MABELA MARKET</p>
+</footer>
+
+<script>
+"use strict";
+
+const WHATSAPP = "243899492309";
+const DB_NAME = "MABELA_MARKET_DB";
+const STORE_NAME = "produits";
+
+let db;
+let produits = [];
+let panier = [];
+let categorieActive = "Toutes";
+let photoSelectionnee = "";
+let produitEnModification = null;
+
+const $ = id => document.getElementById(id);
+
+function normaliser(texte) {
+ return String(texte || "")
+ .trim()
+ .toLocaleLowerCase("fr")
+ .normalize("NFD")
+ .replace(/[\u0300-\u036f]/g, "");
+}
+
+function echapper(texte) {
+ return String(texte ?? "").replace(/[&<>"']/g, c => ({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function ouvrirBase() {
+ return new Promise((resolve,reject) => {
+ const request = indexedDB.open(DB_NAME,1);
+
+ request.onupgradeneeded = () => {
+ const database = request.result;
+ if(!database.objectStoreNames.contains(STORE_NAME)) {
+ database.createObjectStore(STORE_NAME,{keyPath:"id"});
+ }
+ };
+
+ request.onsuccess = () => resolve(request.result);
+ request.onerror = () => reject(request.error);
+ });
+}
+
+function lireProduits() {
+ return new Promise((resolve,reject) => {
+ const transaction = db.transaction(STORE_NAME,"readonly");
+ const request = transaction.objectStore(STORE_NAME).getAll();
+ request.onsuccess = () => resolve(request.result || []);
+ request.onerror = () => reject(request.error);
+ });
+}
+
+function enregistrerProduit(produit) {
+ return new Promise((resolve,reject) => {
+ const transaction = db.transaction(STORE_NAME,"readwrite");
+ transaction.objectStore(STORE_NAME).put(produit);
+ transaction.oncomplete = resolve;
+ transaction.onerror = () => reject(transaction.error);
+ });
+}
+
+function supprimerProduit(id) {
+ return new Promise((resolve,reject) => {
+ const transaction = db.transaction(STORE_NAME,"readwrite");
+ transaction.objectStore(STORE_NAME).delete(id);
+ transaction.oncomplete = resolve;
+ transaction.onerror = () => reject(transaction.error);
+ });
+}
+
+async function initialiser() {
+ try {
+ db = await ouvrirBase();
+ produits = await lireProduits();
+
+ if(produits.length === 0) {
+ const exemples = [
+ {id:Date.now()+1,nom:"Lampe LED",prix:8,categorie:"Électricité",photo:"",description:""},
+ {id:Date.now()+2,nom:"Téléphone",prix:150,categorie:"Électronique",photo:"",description:""},
+ {id:Date.now()+3,nom:"Chaussures",prix:35,categorie:"Mode",photo:"",description:""},
+ {id:Date.now()+4,nom:"Prise électrique",prix:5,categorie:"Électricité",photo:"",description:""}
+ ];
+ for(const p of exemples) await enregistrerProduit(p);
+ produits = await lireProduits();
+ }
+
+ afficherCategories();
+ afficherProduits();
+ } catch(error) {
+ console.error(error);
+ $("resultat").textContent =
+ "Erreur de stockage. Vérifie que ton navigateur autorise les données du site.";
+ }
+}
+
+function afficherCategories() {
+ const categories = [...new Set(produits.map(p=>p.categorie).filter(Boolean))];
+ const toutes = ["Toutes",...categories];
+
+ $("categories").innerHTML = toutes.map(c => {
+ const nombre = c === "Toutes"
+ ? produits.length
+ : produits.filter(p=>normaliser(p.categorie)===normaliser(c)).length;
+
+ return `<button type="button" data-category="${echapper(c)}"
+ class="${normaliser(c)===normaliser(categorieActive)?"active":""}">
+ ${echapper(c)} (${nombre})
+ </button>`;
+ }).join("");
+}
+
+function afficherProduits() {
+ const recherche = normaliser($("search").value);
+
+ const filtres = produits.filter(p => {
+ const bonneCategorie = categorieActive === "Toutes" ||
+ normaliser(p.categorie) === normaliser(categorieActive);
+
+ const bonNom = normaliser(p.nom).includes(recherche);
+ return bonneCategorie && bonNom;
+ });
+
+ $("resultat").textContent = filtres.length + " produit(s) trouvé(s)";
+
+ if(filtres.length === 0) {
+ $("listeProduits").innerHTML =
+ "<p>Aucun produit trouvé dans cette catégorie.</p>";
+ return;
+ }
+
+ $("listeProduits").innerHTML = filtres.map(p => `
+ <article class="product">
+ ${p.photo
+ ? `<img src="${p.photo}" alt="${echapper(p.nom)}">`
+ : `<div style="height:145px;display:grid;place-items:center;background:#f5f5f5;font-size:45px">📦</div>`}
+ <h3>${echapper(p.nom)}</h3>
+ <p class="small">${echapper(p.categorie)}</p>
+ <p class="price">${Number(p.prix).toFixed(2)} USD</p>
+ <button type="button" data-action="add" data-id="${p.id}">Ajouter au panier</button>
+ <button type="button" class="edit" data-action="edit" data-id="${p.id}">Modifier</button>
+ <button type="button" class="delete" data-action="delete" data-id="${p.id}">Supprimer</button>
+ </article>
+ `).join("");
+}
+
+$("categories").addEventListener("click",event => {
+ const bouton = event.target.closest("button[data-category]");
+ if(!bouton) return;
+ categorieActive = bouton.dataset.category;
+ $("search").value = "";
+ afficherCategories();
+ afficherProduits();
+});
+
+$("search").addEventListener("input",afficherProduits);
+
+$("productPhoto").addEventListener("change",event => {
+ const file = event.target.files[0];
+ if(!file) {
+ photoSelectionnee = "";
+ $("preview").style.display = "none";
+ return;
+ }
+
+ if(!file.type.startsWith("image/")) {
+ alert("Choisis un fichier image.");
+ event.target.value = "";
+ return;
+ }
+
+ const reader = new FileReader();
+ reader.onload = () => {
+ photoSelectionnee = reader.result;
+ $("preview").src = photoSelectionnee;
+ $("preview").style.display = "block";
+ };
+ reader.onerror = () => alert("Impossible de lire cette photo.");
+ reader.readAsDataURL(file);
+});
+
+$("productForm").addEventListener("submit",async event => {
+ event.preventDefault();
+
+ const nom = $("productName").value.trim();
+ const prix = Number($("productPrice").value);
+ const categorie = $("productCategory").value;
+
+ if(!nom || !categorie || !Number.isFinite(prix) || prix <= 0) {
+ alert("Vérifie le nom, le prix et la catégorie.");
+ return;
+ }
+
+ try {
+ const ancien = produits.find(p=>p.id===produitEnModification);
+ const photo = photoSelectionnee || (ancien ? ancien.photo : "");
+
+ const produit = {
+ id: produitEnModification || Date.now(),
+ nom,
+ prix,
+ categorie,
+ photo
+ };
+
+ await enregistrerProduit(produit);
+ produits = await lireProduits();
+
+ categorieActive = "Toutes";
+ $("search").value = "";
+ reinitialiserFormulaire();
+ afficherCategories();
+ afficherProduits();
+
+ alert(ancien ? "Produit modifié avec succès !" : "Produit publié avec succès !");
+ } catch(error) {
+ console.error(error);
+ alert("Erreur lors de l'enregistrement. La photo est peut-être trop volumineuse.");
+ }
+});
+
+function reinitialiserFormulaire() {
+ $("productForm").reset();
+ $("preview").style.display = "none";
+ photoSelectionnee = "";
+ produitEnModification = null;
+ $("publishButton").textContent = "Publier le produit";
+ $("cancelEdit").style.display = "none";
+}
+
+$("cancelEdit").addEventListener("click",reinitialiserFormulaire);
+
+$("listeProduits").addEventListener("click",async event => {
+ const bouton = event.target.closest("button[data-action]");
+ if(!bouton) return;
+
+ const id = Number(bouton.dataset.id);
+ const produit = produits.find(p=>p.id===id);
+ if(!produit) return;
+
+ if(bouton.dataset.action === "add") {
+ panier.push(produit);
+ afficherPanier();
+ alert("Produit ajouté au panier !");
+ }
+
+ if(bouton.dataset.action === "edit") {
+ produitEnModification = id;
+ $("productName").value = produit.nom;
+ $("productPrice").value = produit.prix;
+ $("productCategory").value = produit.categorie;
+ photoSelectionnee = "";
+ if(produit.photo) {
+ $("preview").src = produit.photo;
+ $("preview").style.display = "block";
+ } else {
+ $("preview").style.display = "none";
+ }
+ $("publishButton").textContent = "Enregistrer la modification";
+ $("cancelEdit").style.display = "block";
+ $("publier").scrollIntoView({behavior:"smooth"});
+ }
+
+ if(bouton.dataset.action === "delete") {
+ if(!confirm("Veux-tu vraiment supprimer ce produit ?")) return;
+ try {
+ await supprimerProduit(id);
+ produits = await lireProduits();
+ afficherCategories();
+ afficherProduits();
+ } catch(error) {
+ alert("Impossible de supprimer ce produit.");
+ }
+ }
+});
+
+function afficherPanier() {
+ if(panier.length === 0) {
+ $("cartItems").textContent = "Ton panier est vide.";
+ $("cartTotal").textContent = "Total : 0 USD";
+ return;
+ }
+
+ $("cartItems").innerHTML = panier.map((p,i)=>`
+ <div class="cartline">
+ <span>${echapper(p.nom)} - ${Number(p.prix).toFixed(2)} USD</span>
+ <button type="button" class="delete" data-remove="${i}">Retirer</button>
+ </div>
+ `).join("");
+
+ const total = panier.reduce((s,p)=>s+Number(p.prix),0);
+ $("cartTotal").textContent = "Total : " + total.toFixed(2) + " USD";
+}
+
+$("cartItems").addEventListener("click",event => {
+ const bouton = event.target.closest("button[data-remove]");
+ if(!bouton) return;
+ panier.splice(Number(bouton.dataset.remove),1);
+ afficherPanier();
+});
+
+$("checkout").addEventListener("click",() => {
+ if(panier.length === 0) {
+ alert("Ton panier est vide.");
+ return;
+ }
+
+ const total = panier.reduce((s,p)=>s+Number(p.prix),0);
+ const lignes = panier.map(p=>"- "+p.nom+" : "+Number(p.prix).toFixed(2)+" USD");
+ const message = "Bonjour MABELA MARKET, je souhaite commander :\n"+
+ lignes.join("\n")+"\nTotal : "+total.toFixed(2)+" USD";
+
+ window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message),"_blank");
+});
+
+$("sellerForm").addEventListener("submit",event => {
+ event.preventDefault();
+
+ const nom = $("sellerName").value.trim();
+ const telephone = $("sellerPhone").value.trim();
+ const email = $("sellerEmail").value.trim();
+
+ const message = "Bonjour MABELA MARKET, je souhaite devenir vendeur.\n"+
+ "Nom : "+nom+"\nTéléphone : "+telephone+"\nE-mail : "+email;
+
+ window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message),"_blank");
+});
+
+initialiser();
+</script>
+</body>
+</html>
