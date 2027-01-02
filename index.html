@@ -1,1 +1,403 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MABELA MARKET SARL</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#17243b}
+header{background:#0755bd;color:white;text-align:center;padding:22px 12px}
+.logo{font-size:30px;font-weight:bold}
+header p{margin:7px}
+nav{background:#063b83;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:13px}
+nav a{color:white;text-decoration:none;font-weight:bold;padding:6px}
+main{max-width:1150px;margin:auto;padding:15px}
+section{margin:22px 0}
+.panel{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px #dce2ec}
+h2{color:#0755bd}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd3df;border-radius:7px;font-size:15px}
+button{background:#0755bd;color:white;border:0;padding:11px 15px;border-radius:7px;cursor:pointer}
+button:hover{background:#063b83}
+.secondary{background:#e58b00}
+.danger{background:#c62828}
+.search{font-size:17px}
+.categories{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.card{background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px #dce2ec}
+.card img{width:100%;height:170px;object-fit:contain;background:#f3f5f8;border-radius:8px}
+.card h3{margin:10px 0}
+.price{font-weight:bold;color:#0755bd;font-size:20px}
+.hidden{display:none!important}
+.small{color:#68758a;font-size:13px}
+.item{padding:12px;background:#f0f4fa;border-radius:8px;margin:9px 0}
+footer{background:#063b83;color:white;text-align:center;padding:25px;margin-top:30px}
+.hero{background:linear-gradient(120deg,#0755bd,#063b83);color:white;text-align:center;padding:30px 15px;border-radius:12px}
+.hero h2{color:white;font-size:27px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🔵 MABELA MARKET</div>
+<p>SARL — Achetez et vendez en toute confiance</p>
+<p>Votre marché en RDC et dans le monde</p>
+</header>
+
+<nav>
+<a href="#accueil">Accueil</a>
+<a href="#boutique">Boutique</a>
+<a href="#vendeur">Devenir vendeur</a>
+<a href="#panier">Panier (<span id="cartCount">0</span>)</a>
+<a href="#admin">Administration</a>
+</nav>
+
+<main>
+
+<section id="accueil" class="hero">
+<h2>Bienvenue chez MABELA MARKET</h2>
+<p>Découvrez des milliers de produits et faites vos achats facilement.</p>
+<button onclick="document.getElementById('boutique').scrollIntoView()">Découvrir les produits</button>
+</section>
+
+<section id="boutique">
+<h2>Notre boutique</h2>
+<input id="search" class="search" placeholder="🔎 Rechercher un produit..." oninput="renderProducts()">
+<div class="categories" id="categories"></div>
+<div class="products" id="products">Chargement des produits...</div>
+</section>
+
+<section id="panier" class="panel">
+<h2>Mon panier</h2>
+<div id="cartItems">Votre panier est vide.</div>
+<h3>Total : <span id="total">$0.00</span></h3>
+<input id="customerName" placeholder="Nom complet">
+<input id="customerPhone" placeholder="Numéro de téléphone">
+<input id="customerAddress" placeholder="Adresse de livraison">
+<button onclick="orderWhatsApp()">Commander sur WhatsApp</button>
+</section>
+
+<section id="vendeur" class="panel">
+<h2>Devenir vendeur</h2>
+<p>Inscrivez gratuitement votre boutique. Une commission de 5 % est prélevée sur les ventes.</p>
+<input id="sellerName" placeholder="Nom complet">
+<input id="shopName" placeholder="Nom de la boutique">
+<input id="sellerPhone" placeholder="Téléphone">
+<input id="sellerEmail" type="email" placeholder="E-mail">
+<input id="sellerCity" placeholder="Ville et pays">
+<textarea id="sellerDescription" placeholder="Description de votre boutique"></textarea>
+<button onclick="submitSeller()">Envoyer ma demande</button>
+<p id="sellerMessage"></p>
+</section>
+
+<section id="admin" class="panel">
+<h2>Espace administrateur</h2>
+<div id="loginBox">
+<p>Connexion sécurisée</p>
+<input id="adminEmail" type="email" placeholder="E-mail administrateur">
+<input id="adminPassword" type="password" placeholder="Mot de passe">
+<button onclick="adminLogin()">Se connecter</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+<h3>Tableau de bord MABELA MARKET</h3>
+<p>Administrateur : <strong id="adminUser"></strong></p>
+<button class="danger" onclick="adminLogout()">Déconnexion</button>
+
+<hr>
+<h3>Publier un produit</h3>
+<input id="pName" placeholder="Nom du produit">
+<textarea id="pDescription" placeholder="Description du produit"></textarea>
+<input id="pPrice" type="number" min="0.01" step="0.01" placeholder="Prix en USD">
+<select id="pCategory">
+<option value="">Choisir une catégorie</option>
+<option>Électricité</option>
+<option>Électronique</option>
+<option>Téléphones</option>
+<option>Informatique</option>
+<option>Mode</option>
+<option>Maison</option>
+<option>Construction</option>
+<option>Alimentation</option>
+<option>Automobile</option>
+<option>Autres</option>
+</select>
+<input id="pPhoto" placeholder="URL de la photo du produit">
+<input id="pSeller" placeholder="Nom du vendeur">
+<button onclick="saveProduct()">Publier le produit</button>
+<p id="productMessage"></p>
+
+<h3>Gestion des produits</h3>
+<div id="adminProducts"></div>
+
+<hr>
+<h3>Demandes des vendeurs</h3>
+<div id="sellerRequests"></div>
+</div>
+</section>
+
+</main>
+
+<footer>
+<strong>MABELA MARKET SARL</strong>
+<p>Votre marché, partout et à tout moment.</p>
+<p>© 2027 MABELA MARKET</p>
+</footer>
+
+<script>
+const SUPABASE_URL="https://zugnlcuikfdsysenxwqu.supabase.co";
+const SUPABASE_KEY="sb_publishable_hHimjkiGy2D53fDhaxzgiA_KAEu6J3t";
+const ADMIN_EMAIL="sermab100@gmail.com";
+const WHATSAPP="243899492309";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let products=[];
+let cart=[];
+let selectedCategory="Tous";
+const categoryList=["Tous","Électricité","Électronique","Téléphones","Informatique","Mode","Maison","Construction","Alimentation","Automobile","Autres"];
+
+function el(id){return document.getElementById(id)}
+
+function showCategories(){
+ el("categories").innerHTML="";
+ categoryList.forEach(cat=>{
+  const b=document.createElement("button");
+  b.textContent=cat;
+  if(cat===selectedCategory)b.classList.add("secondary");
+  b.onclick=()=>{
+   selectedCategory=cat;
+   showCategories();
+   renderProducts();
+  };
+  el("categories").appendChild(b);
+ });
+}
+
+async function loadProducts(){
+ const {data,error}=await db.from("produits")
+ .select("*").eq("actif",true).order("created_at",{ascending:false});
+ if(error){
+  el("products").textContent="Erreur : "+error.message;
+  return;
+ }
+ products=data||[];
+ renderProducts();
+ renderAdminProducts();
+}
+
+function renderProducts(){
+ const area=el("products");
+ const q=el("search").value.trim().toLowerCase();
+ const filtered=products.filter(p=>{
+  const category=selectedCategory==="Tous"||p.categorie===selectedCategory;
+  const search=(p.nom||"").toLowerCase().includes(q)||
+  (p.description||"").toLowerCase().includes(q);
+  return category&&search;
+ });
+ area.innerHTML="";
+ if(!filtered.length){
+  area.textContent="Aucun produit disponible pour le moment.";
+  return;
+ }
+ filtered.forEach(p=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const img=document.createElement("img");
+  img.src=p.photo_url||"https://placehold.co/300x200?text=MABELA";
+  img.alt=p.nom||"Produit";
+  img.onerror=()=>{img.src="https://placehold.co/300x200?text=Photo"};
+  const name=document.createElement("h3");
+  name.textContent=p.nom||"Produit";
+  const desc=document.createElement("p");
+  desc.textContent=p.description||"";
+  const price=document.createElement("p");
+  price.className="price";
+  price.textContent="$"+Number(p.prix||0).toFixed(2);
+  const seller=document.createElement("p");
+  seller.className="small";
+  seller.textContent="Vendeur : "+(p.vendeur||"MABELA MARKET");
+  const add=document.createElement("button");
+  add.textContent="Ajouter au panier";
+  add.onclick=()=>addCart(p.id);
+  card.append(img,name,desc,price,seller,add);
+  area.appendChild(card);
+ });
+}
+
+function addCart(id){
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ const old=cart.find(x=>String(x.id)===String(id));
+ if(old)old.quantity++;
+ else cart.push({...p,quantity:1});
+ renderCart();
+}
+
+function renderCart(){
+ const area=el("cartItems");
+ area.innerHTML="";
+ let total=0,count=0;
+ if(!cart.length)area.textContent="Votre panier est vide.";
+ cart.forEach(p=>{
+  total+=Number(p.prix)*p.quantity;
+  count+=p.quantity;
+  const line=document.createElement("div");
+  line.className="item";
+  line.textContent=p.nom+" — $"+Number(p.prix).toFixed(2)+" × "+p.quantity+" ";
+  const minus=document.createElement("button");
+  minus.textContent="-";
+  minus.onclick=()=>changeQuantity(p.id,-1);
+  const plus=document.createElement("button");
+  plus.textContent="+";
+  plus.onclick=()=>changeQuantity(p.id,1);
+  line.append(minus,plus);
+  area.appendChild(line);
+ });
+ el("total").textContent="$"+total.toFixed(2);
+ el("cartCount").textContent=count;
+}
+
+function changeQuantity(id,n){
+ const p=cart.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ p.quantity+=n;
+ if(p.quantity<=0)cart=cart.filter(x=>String(x.id)!==String(id));
+ renderCart();
+}
+
+function orderWhatsApp(){
+ if(!cart.length){alert("Votre panier est vide.");return}
+ const name=el("customerName").value.trim();
+ const phone=el("customerPhone").value.trim();
+ const address=el("customerAddress").value.trim();
+ if(!name||!phone||!address){alert("Remplissez les informations de livraison.");return}
+ let msg="Bonjour MABELA MARKET, je souhaite commander :\n";
+ cart.forEach(p=>msg+="\n"+p.nom+" x "+p.quantity+" = $"+(p.prix*p.quantity).toFixed(2));
+ const total=cart.reduce((s,p)=>s+p.prix*p.quantity,0);
+ msg+="\nTotal : $"+total.toFixed(2)+"\nNom : "+name+"\nTéléphone : "+phone+"\nAdresse : "+address;
+ window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+async function submitSeller(){
+ const data={
+  nom:el("sellerName").value.trim(),
+  boutique:el("shopName").value.trim(),
+  telephone:el("sellerPhone").value.trim(),
+  email:el("sellerEmail").value.trim(),
+  ville:el("sellerCity").value.trim(),
+  description:el("sellerDescription").value.trim()
+ };
+ if(!data.nom||!data.boutique||!data.telephone){
+  alert("Nom, boutique et téléphone sont obligatoires.");
+  return;
+ }
+ const {error}=await db.from("seller_requests").insert([data]);
+ if(error){el("sellerMessage").textContent="Erreur : "+error.message;return}
+ el("sellerMessage").textContent="Votre demande a été envoyée.";
+}
+
+async function adminLogin(){
+ const email=el("adminEmail").value.trim();
+ const password=el("adminPassword").value;
+ if(email.toLowerCase()!==ADMIN_EMAIL){
+  el("loginMessage").textContent="Adresse administrateur incorrecte.";
+  return;
+ }
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){el("loginMessage").textContent="Erreur : "+error.message;return}
+ await checkAdmin();
+}
+
+async function checkAdmin(){
+ const {data}=await db.auth.getUser();
+ const user=data.user;
+ if(user&&user.email.toLowerCase()===ADMIN_EMAIL){
+  el("loginBox").classList.add("hidden");
+  el("dashboard").classList.remove("hidden");
+  el("adminUser").textContent=user.email;
+  await loadProducts();
+  await loadSellerRequests();
+ }
+}
+
+async function adminLogout(){
+ await db.auth.signOut();
+ el("dashboard").classList.add("hidden");
+ el("loginBox").classList.remove("hidden");
+}
+
+async function saveProduct(){
+ const nom=el("pName").value.trim();
+ const description=el("pDescription").value.trim();
+ const prix=Number(el("pPrice").value);
+ const categorie=el("pCategory").value;
+ const photo_url=el("pPhoto").value.trim();
+ const vendeur=el("pSeller").value.trim();
+ if(!nom||!categorie||!prix||prix<=0){
+  alert("Nom, catégorie et prix valide obligatoires.");
+  return;
+ }
+ const {error}=await db.from("produits").insert([{
+  nom,description,prix,categorie,photo_url,vendeur,actif:true
+ }]);
+ if(error){el("productMessage").textContent="Erreur : "+error.message;return}
+ el("productMessage").textContent="Produit publié avec succès.";
+ ["pName","pDescription","pPrice","pPhoto","pSeller"].forEach(id=>el(id).value="");
+ el("pCategory").value="";
+ await loadProducts();
+}
+
+function renderAdminProducts(){
+ const area=el("adminProducts");
+ if(!area)return;
+ area.innerHTML="";
+ products.forEach(p=>{
+  const item=document.createElement("div");
+  item.className="item";
+  const label=document.createElement("strong");
+  label.textContent=p.nom+" — $"+Number(p.prix).toFixed(2)+" ";
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="Supprimer";
+  del.onclick=()=>deleteProduct(p.id);
+  item.append(label,del);
+  area.appendChild(item);
+ });
+}
+
+async function deleteProduct(id){
+ if(!confirm("Supprimer ce produit ?"))return;
+ const {error}=await db.from("produits").delete().eq("id",id);
+ if(error){alert(error.message);return}
+ await loadProducts();
+}
+
+async function loadSellerRequests(){
+ const area=el("sellerRequests");
+ const {data,error}=await db.from("seller_requests")
+ .select("*").order("created_at",{ascending:false});
+ area.innerHTML="";
+ if(error){area.textContent="Erreur : "+error.message;return}
+ if(!data.length){area.textContent="Aucune demande de vendeur.";return}
+ data.forEach(s=>{
+  const item=document.createElement("div");
+  item.className="item";
+  item.textContent="Nom : "+s.nom+" | Boutique : "+s.boutique+
+  " | Téléphone : "+s.telephone+" | Email : "+(s.email||"")+
+  " | Ville : "+(s.ville||"");
+  area.appendChild(item);
+ });
+}
+
+showCategories();
+renderCart();
+loadProducts();
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN"||event==="INITIAL_SESSION")checkAdmin();
+});
+</script>
+</body>
+</html>
 
